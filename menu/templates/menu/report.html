@@ -1,0 +1,67 @@
+{% extends 'menu/base.html' %}
+
+{% block content %}
+<h2>Menu Report</h2>
+
+<div class="form-container" style="display: flex; justify-content: space-around; margin-bottom: 20px;">
+
+    <form class="filter-form" method="GET" action="{% url 'report' %}">
+        
+        <input type="hidden" name="filter_type" value="category">
+        
+        <label for="category-select"><strong>Filter by Category:</strong></label>
+        
+        <select name="filter_value" id="category-select">
+            <option value="">-- Select a Category --</option>
+            
+            {% for category in all_categories %}
+                <option value="{{ category }}" {% if filter_type == 'category' and filter_value == category %}selected{% endif %}>
+                    {{ category }}
+                </option>
+            {% endfor %}
+        </select>
+        
+        <button type="submit">Filter</button>
+    </form>
+
+    <form class="filter-form" method="GET" action="{% url 'report' %}">
+        <input type="hidden" name="filter_type" value="min_price">
+        <label for="min-price-val"><strong>Filter by Min Price:</strong></label>
+        <input type="number" name="filter_value" id="min-price-val" 
+               value="{% if filter_type == 'min_price' %}{{ filter_value }}{% endif %}" 
+               placeholder="e.g., 10.00" step="0.01">
+        <button type="submit">Filter</button>
+    </form>
+    
+    <form class="filter-form" method="GET" action="{% url 'report' %}">
+        <input type="hidden" name="filter_type" value="max_price">
+        <label for="max-price-val"><strong>Filter by Max Price:</strong></label>
+        <input type="number" name="filter_value" id="max-price-val" 
+               value="{% if filter_type == 'max_price' %}{{ filter_value }}{% endif %}" 
+               placeholder="e.g., 20.00" step="0.01">
+        <button type="submit">Filter</button>
+    </form>
+</div>
+
+{% if query_made %}
+    <h3>Report Results</h3>
+    {% if items %}
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Category</th>
+        </tr>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.name }}</td>
+            <td>${{ item.price|floatformat:2 }}</td>
+            <td>{{ item.category }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p style="text-align:center;">No items found matching your criteria.</p>
+    {% endif %}
+{% endif %}
+{% endblock %}
